@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BreakHabit</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #2ec4b6;
+    --teal-dark: #1a9e93;
+    --blue: #3b82f6;
+    --blue-light: #60a5fa;
+    --green: #22c55e;
+    --green-light: #4ade80;
+    --red: #ef4444;
+    --red-light: #fca5a5;
+    --pink: #f472b6;
+    --purple: #a855f7;
+    --yellow: #fbbf24;
+    --bg: #f0fafa;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-500: #64748b;
+    --gray-700: #334155;
+    --gray-900: #0f172a;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow: 0 4px 16px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-lg: 24px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--gray-900);
+    overflow-x: hidden;
+  }
+
+  /* ===================== SCREENS ===================== */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .screen.active { display: block; }
+
+  /* ===================== SPLASH ===================== */
+  #splash {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  #splash.active { display: flex; }
+  .splash-logo {
+    animation: splashPulse 1.5s ease-in-out infinite alternate;
+    text-align: center;
+  }
+  .splash-logo-img {
+    width: 140px;
+    height: 140px;
+    background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 8px 32px rgba(46,196,182,0.18);
+  }
+  .brain-icon {
+    width: 90px;
+    height: 90px;
+  }
+  .splash-brand {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .splash-brand span:first-child { color: var(--blue); }
+  .splash-brand span:last-child { color: var(--green); }
+  @keyframes splashPulse {
+    from { transform: scale(1); opacity: 0.85; }
+    to { transform: scale(1.04); opacity: 1; }
+  }
+  .splash-bar {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 4px;
+    background: var(--gray-200);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .splash-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--blue));
+    border-radius: 99px;
+    animation: splashLoad 2.5s ease-in-out forwards;
+  }
+  @keyframes splashLoad { from { width: 0; } to { width: 100%; } }
+
+  /* ===================== NAV ===================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+    border-bottom: 1px solid var(--gray-100);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-logo {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .hamburger-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hamburger-btn span {
+    display: block;
+    width: 24px;
+    height: 2.5px;
+    background: var(--gray-700);
+    border-radius: 99px;
+    transition: all 0.3s;
+  }
+
+  /* Dropdown menu */
+  .dropdown-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+  }
+  .dropdown-overlay.open { display: block; }
+  .dropdown-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+  }
+  .dropdown-menu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 260px;
+    height: 100%;
+    background: white;
+    padding: 0;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    animation: slideInRight 0.3s ease;
+  }
+  @keyframes slideInRight {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  .dropdown-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dropdown-logo-big {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dropdown-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: var(--gray-500);
+    line-height: 1;
+  }
+  .dropdown-nav {
+    padding: 12px 0;
+    flex: 1;
+  }
+  .dropdown-nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    text-decoration: none;
+    color: var(--gray-700);
+    font-weight: 700;
+    font-size: 1rem;
+    transition: background 0.18s;
+    border-left: 3px solid transparent;
+  }
+  .dropdown-nav a:hover, .dropdown-nav a.active-link {
+    background: var(--gray-50);
+    border-left-color: var(--teal);
+    color: var(--teal-dark);
+  }
+  .dropdown-nav a .nav-icon {
+    font-size: 1.2rem;
+    width: 28px;
+    text-align: center;
+  }
+
+  /* ===================== LOGIN ===================== */
+  #login {
+    background: white;
+    padding: 0 24px 40px;
+  }
+  #login .login-hero {
+    text-align: center;
+    padding: 40px 0 28px;
+  }
+  .login-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .login-brand {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    border: 2.5px solid var(--gray-900);
+    display: inline-block;
+    padding: 2px 18px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .login-brand .b1 { color: var(--blue); }
+  .login-brand .b2 { color: var(--green); }
+  .login-subtitle {
+    color: var(--gray-500);
+    font-size: 0.95rem;
+    margin-bottom: 28px;
+  }
+  .input-group {
+    margin-bottom: 16px;
+  }
+  .input-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+    margin-left: 4px;
+  }
+  .input-field {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 50px;
+    border: 2.5px solid var(--green);
+    background: #f0fff4;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-field:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(46,196,182,0.15);
+    background: white;
+  }
+  .age-control {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 2.5px solid var(--green);
+    border-radius: 50px;
+    background: #f0fff4;
+    overflow: hidden;
+  }
+  .age-btn {
+    background: var(--green);
+    border: none;
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 700;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    transition: background 0.18s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .age-btn:hover { background: var(--teal); }
+  .age-display {
+    flex: 1;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+  .disclaimer-box {
+    background: var(--gray-50);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin: 24px 0;
+    border-left: 4px solid var(--teal);
+  }
+  .disclaimer-box h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 8px;
+  }
+  .disclaimer-box p {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    line-height: 1.6;
+  }
+  .disclaimer-box .y {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin: 10px 0 4px;
+    display: block;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(46,196,182,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(46,196,182,0.4); }
+  .btn-primary:active { transform: scale(0.98); }
+  .login-footer { text-align: center; color: var(--gray-500); font-size: 0.75rem; margin-top: 20px; }
+
+  /* ===================== INICIO ===================== */
+  #inicio {
+    background: #e8f7f7;
+    padding-bottom: 40px;
+  }
+  .inicio-hero {
+    padding: 24px 20px 20px;
+    background: white;
+    margin-bottom: 20px;
+  }
+  .welcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: white;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
+  }
+  .inicio-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .inicio-title em { color: var(--teal-dark); font-style: normal; }
+  .inicio-desc {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+    line-height: 1.65;
+  }
+
+  .stats-section {
+    padding: 0 16px 16px;
+  }
+  .stats-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-left: 4px solid transparent;
+  }
+  .stat-card.red { border-left-color: var(--red); }
+  .stat-card.orange { border-left-color: #f97316; }
+  .stat-card.blue { border-left-color: var(--blue); }
+  .stat-card .stat-icon { font-size: 1.4rem; }
+  .stat-card p { font-size: 0.85rem; color: var(--gray-700); line-height: 1.6; }
+  .stat-card strong { color: var(--red); font-size: 1rem; }
+  .stat-card.orange strong { color: #f97316; }
+  .stat-card.blue strong { color: var(--blue); }
+
+  .nav-cards {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .nav-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 5px;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  }
+  .nav-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .nav-card.red { border-color: #fecaca; }
+  .nav-card.red::after { background: var(--red); }
+  .nav-card.green { border-color: #bbf7d0; }
+  .nav-card.green::after { background: var(--green); }
+  .nav-card.purple { border-color: #e9d5ff; }
+  .nav-card.purple::after { background: var(--purple); }
+  .nav-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .nav-card-icon { font-size: 1.5rem; }
+  .nav-card-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .nav-card.red .nav-card-title { color: var(--red); }
+  .nav-card.green .nav-card-title { color: #16a34a; }
+  .nav-card.purple .nav-card-title { color: var(--purple); }
+  .nav-card-desc { font-size: 0.85rem; color: var(--gray-500); line-height: 1.55; margin-bottom: 10px; }
+  .nav-card-link {
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-card.red .nav-card-link { color: var(--red); }
+  .nav-card.green .nav-card-link { color: #16a34a; }
+  .nav-card.purple .nav-card-link { color: var(--purple); }
+
+  .cta-banner {
+    margin: 20px 16px 0;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(46,196,182,0.3);
+  }
+  .cta-banner h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .cta-banner p { font-size: 0.85rem; opacity: 0.9; line-height: 1.5; margin-bottom: 14px; }
+  .btn-white {
+    background: white;
+    color: var(--teal-dark);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .btn-white:hover { transform: scale(1.03); }
+
+  /* ===================== RIESGOS ===================== */
+  #riesgos {
+    background: #fff5f5;
+    padding-bottom: 40px;
+  }
+  .page-hero {
+    padding: 20px 20px 0;
+    margin-bottom: 20px;
+  }
+  .page-hero-icon { font-size: 2.2rem; margin-bottom: 8px; display: block; }
+  .page-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .page-desc {
+    font-size: 0.88rem;
+    color: var(--gray-500);
+    line-height: 1.65;
+    margin-bottom: 16px;
+  }
+  .risk-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #fecaca, #fda4af);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    margin-bottom: 20px;
+  }
+  .risk-image-placeholder {
+    width: 100%;
+    height: 180px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #fecaca 0%, #fbcfe8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    margin-bottom: 20px;
+    margin-left: 20px;
+    margin-right: 20px;
+    width: calc(100% - 40px);
+  }
+  .section-intro {
+    padding: 0 20px;
+  }
+  .section-intro h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .section-intro p {
+    font-size: 0.87rem;
+    color: var(--gray-500);
+    line-height: 1.65;
+    margin-bottom: 8px;
+  }
+  .risk-cards {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .risk-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border-left: 4px solid var(--red-light);
+  }
+  .risk-card-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .risk-card h3 { font-family: 'Poppins', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 5px; }
+  .risk-card p { font-size: 0.83rem; color: var(--gray-500); line-height: 1.6; }
+  .risk-footer {
+    margin: 8px 20px;
+    background: linear-gradient(135deg, #fef2f2, #fff5f5);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--red-light);
+  }
+  .risk-footer p { font-size: 0.85rem; color: var(--gray-700); line-height: 1.6; font-style: italic; }
+
+  /* ===================== HÁBITOS ===================== */
+  #habitos {
+    background: #f0fff4;
+    padding-bottom: 40px;
+  }
+  #habitos .page-title { color: #16a34a; }
+  .habit-cards {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .habit-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--green);
+  }
+  .habit-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .habit-card-icon { font-size: 1.4rem; }
+  .habit-card h3 { font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 700; color: var(--gray-900); }
+  .habit-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .habit-card ul li {
+    font-size: 0.83rem;
+    color: var(--gray-500);
+    line-height: 1.55;
+    padding-left: 16px;
+    position: relative;
+  }
+  .habit-card ul li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .habit-image-placeholder {
+    width: calc(100% - 32px);
+    margin: 0 16px 16px;
+    height: 160px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #bbf7d0 0%, #6ee7b7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+  }
+  .habit-footer {
+    margin: 8px 16px;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    border-radius: var(--radius);
+    padding: 18px;
+    color: white;
+    text-align: center;
+  }
+  .habit-footer h3 { font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+  .habit-footer p { font-size: 0.83rem; opacity: 0.9; line-height: 1.5; }
+
+  /* ===================== RECURSOS ===================== */
+  #recursos {
+    background: #fdf4ff;
+    padding-bottom: 40px;
+  }
+  #recursos .page-title { color: var(--purple); }
+  .recursos-section { padding: 0 16px 16px; }
+  .recursos-section h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: var(--gray-100);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .resource-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-100);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .resource-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--purple); }
+  .resource-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .resource-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    background: var(--gray-100);
+  }
+  .resource-card h3 { font-size: 0.9rem; font-weight: 700; color: var(--gray-900); line-height: 1.3; }
+  .resource-card p { font-size: 0.8rem; color: var(--gray-500); line-height: 1.5; }
+  .resource-card .visit-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--purple);
+    margin-top: 8px;
+  }
+  .app-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-left: 6px;
+  }
+  .badge-ios { background: #dbeafe; color: #1d4ed8; }
+  .badge-android { background: #d1fae5; color: #065f46; }
+  .badge-web { background: #ede9fe; color: #6d28d9; }
+  .badge-free { background: #fef9c3; color: #854d0e; }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .book-card {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-100);
+    text-align: center;
+  }
+  .book-cover {
+    width: 100%;
+    height: 80px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #e9d5ff, #ddd6fe);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+  }
+  .book-card h4 { font-size: 0.78rem; font-weight: 700; color: var(--gray-900); line-height: 1.4; margin-bottom: 3px; }
+  .book-card p { font-size: 0.72rem; color: var(--gray-500); }
+
+  /* ===================== AUTOEVALUACIÓN ===================== */
+  #autoevaluacion {
+    background: linear-gradient(160deg, #f5f0ff 0%, #eef2ff 50%, #f0fafa 100%);
+    padding-bottom: 40px;
+  }
+  .eval-hero {
+    padding: 28px 20px 20px;
+    text-align: center;
+  }
+  .eval-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--purple), #818cf8);
+    color: white;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+  }
+  .eval-hero h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .eval-hero p {
+    font-size: 0.87rem;
+    color: var(--gray-500);
+    line-height: 1.65;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .eval-how-to {
+    margin: 0 16px 20px;
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .eval-how-to h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--gray-900);
+  }
+  .scale-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .scale-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex: 1;
+    min-width: 50px;
+  }
+  .scale-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    background: var(--gray-100);
+    color: var(--gray-700);
+  }
+  .scale-chip.s0 .scale-num { background: #d1fae5; color: #065f46; }
+  .scale-chip.s1 .scale-num { background: #fef9c3; color: #854d0e; }
+  .scale-chip.s2 .scale-num { background: #fed7aa; color: #9a3412; }
+  .scale-chip.s3 .scale-num { background: #fecaca; color: #991b1b; }
+  .scale-chip.s4 .scale-num { background: #fca5a5; color: #7f1d1d; }
+  .scale-label { font-size: 0.65rem; font-weight: 600; color: var(--gray-500); text-align: center; }
+
+  .eval-progress-bar-wrap {
+    margin: 0 16px 16px;
+    background: white;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .eval-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    margin-bottom: 6px;
+  }
+  .eval-progress-track {
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .eval-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--blue));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .eval-question-container {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eval-question-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    border-top: 3px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .eval-question-card[data-cat="CONDUCTA"] { border-top-color: #818cf8; }
+  .eval-question-card[data-cat="FÍSICA"] { border-top-color: #f97316; }
+  .eval-question-card[data-cat="SOCIAL"] { border-top-color: var(--teal); }
+  .eval-question-card[data-cat="EMOCIONAL"] { border-top-color: var(--pink); }
+  .eval-cat-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 2px 10px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  [data-cat="CONDUCTA"] .eval-cat-tag { background: #eef2ff; color: #4338ca; }
+  [data-cat="FÍSICA"] .eval-cat-tag { background: #fff7ed; color: #c2410c; }
+  [data-cat="SOCIAL"] .eval-cat-tag { background: #f0fdfa; color: #0f766e; }
+  [data-cat="EMOCIONAL"] .eval-cat-tag { background: #fdf2f8; color: #be185d; }
+  .eval-question-text {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .eval-options {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .eval-option {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 2px solid var(--gray-200);
+    background: var(--gray-50);
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Poppins', sans-serif;
+  }
+  .eval-option:hover { border-color: var(--purple); background: #f5f3ff; color: var(--purple); }
+  .eval-option.selected { border-color: var(--purple); background: var(--purple); color: white; transform: scale(1.05); }
+  .eval-option[data-val="0"].selected { background: #22c55e; border-color: #22c55e; }
+  .eval-option[data-val="1"].selected { background: #84cc16; border-color: #84cc16; }
+  .eval-option[data-val="2"].selected { background: #f97316; border-color: #f97316; }
+  .eval-option[data-val="3"].selected { background: #ef4444; border-color: #ef4444; }
+  .eval-option[data-val="4"].selected { background: #dc2626; border-color: #dc2626; }
+
+  .eval-submit-wrap {
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .btn-eval {
+    background: linear-gradient(135deg, #7c3aed, var(--blue));
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+    width: 100%;
+  }
+  .btn-eval:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+  .btn-eval:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Results */
+  .eval-results {
+    padding: 0 16px;
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .eval-results.show { display: flex; }
+  .results-score-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: white;
+    position: relative;
+  }
+  .score-circle::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--score-color, var(--teal)) var(--score-pct, 0%), var(--gray-200) 0%);
+    z-index: -1;
+  }
+  .score-label { font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+  .score-desc { font-size: 0.85rem; color: var(--gray-500); line-height: 1.6; }
+  .result-breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .breakdown-item {
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--gray-50);
+    text-align: center;
+  }
+  .breakdown-item .bi-label { font-size: 0.72rem; font-weight: 700; color: var(--gray-500); margin-bottom: 3px; }
+  .breakdown-item .bi-score { font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .results-advice {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .results-advice h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    color: var(--gray-900);
+  }
+  .advice-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: var(--gray-50);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--teal);
+  }
+  .advice-item .ai-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .advice-item p { font-size: 0.83rem; color: var(--gray-700); line-height: 1.6; }
+  .advice-item strong { color: var(--gray-900); font-weight: 700; }
+  .btn-retake {
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border: none;
+    padding: 12px;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.18s;
+    margin-top: 6px;
+  }
+  .btn-retake:hover { background: var(--gray-200); }
+
+  /* Footer */
+  .page-footer {
+    text-align: center;
+    color: var(--gray-500);
+    font-size: 0.75rem;
+    padding: 20px;
+    border-top: 1px solid var(--gray-200);
+    margin-top: 10px;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active > * {
+    animation: fadeInUp 0.4s ease forwards;
+  }
+
+  /* User chip */
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--gray-100);
+    border-radius: 99px;
+    padding: 4px 12px 4px 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gray-700);
+  }
+  .user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  /* Nombre del usuario en el topbar */
+  .topbar-user {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+    <div class="splash-brand"><span>Break</span><span>Habit</span></div>
+  </div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- ==================== DROPDOWN MENU ==================== -->
+<div class="dropdown-overlay" id="dropdownOverlay">
+  <div class="dropdown-bg" onclick="closeMenu()"></div>
+  <div class="dropdown-menu">
+    <div class="dropdown-header">
+      <div class="dropdown-logo-big">
+        <img src="data:image/png;base64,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45p/ixeGk8yzgQPYse9aI1r+i477cLVXzy3CYtLS10k5JHB7xzAPIZ+xfWQe4cnHh4qgc4HIJBPflL/gsEWLzbh0JA8m2ubkfK4gbDm8epQbXVpuNRsVntEFM+Wujt0LTCzi4lm6XAdTwK4bb9Ka7stso9W2uhuFOXOcGugaRPEAcZcznuu8l9VjgchN529vZOeuVPPQtmcHXIsLJytwaOqe15cQQLC3RsV8r1LNouv66CkqorpcHRn0BLEYoYurjkADz5r6D2ZaTg0bpuK2NlbNUyP7arnAwHyEY4fugcApMXOIwScK1Zp6NsLi8m55yt6DCWUshlc4veeJXzns+0nqKk2z07qm01UUVFXy1E0zoyIwz0sEO5HORjC7VtOt9Xddn17t1BCZqqalIijHN5BBwPHgpHk4xk4HcqLaGkbFG5gO63pMMjpoXwgkh1/eLLjHwarJdqCovdfX2+po4JY44Y+3jLC9zXEnAPHAzzXZ1UkuOSST4qikp4RDGGAqehpG0cAhab279UREUybRERCEREQhEREIRERCEREQhEREIRERCEREQhEREIRERCEREQhEREIRERCEREQhEREIRERCF//Z" alt="BreakHabit" style="width:44px;height:44px;object-fit:contain;">
+      </div>
+      <button class="dropdown-close" onclick="closeMenu()">✕</button>
+    </div>
+    <nav class="dropdown-nav">
+      <a href="javascript:void(0)" onclick="goTo('inicio')" data-target="inicio">
+        <span class="nav-icon">🏠</span> Inicio
+      </a>
+      <a href="javascript:void(0)" onclick="goTo('riesgos')" data-target="riesgos">
+        <span class="nav-icon">⚠️</span> Riesgos
+      </a>
+      <a href="javascript:void(0)" onclick="goTo('habitos')" data-target="habitos">
+        <span class="nav-icon">💚</span> Hábitos
+      </a>
+      <a href="javascript:void(0)" onclick="goTo('recursos')" data-target="recursos">
+        <span class="nav-icon">📚</span> Recursos
+      </a>
+      <a href="javascript:void(0)" onclick="goTo('autoevaluacion')" data-target="autoevaluacion">
+        <span class="nav-icon">📊</span> Autoevaluación
+      </a>
+    </nav>
+  </div>
+</div>
+
+<!-- ==================== TOPBAR (shared) ==================== -->
+<template id="topbar-tpl">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="goTo('inicio')">
+<img src="data:image/png;base64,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45p/ixeGk8yzgQPYse9aI1r+i477cLVXzy3CYtLS10k5JHB7xzAPIZ+xfWQe4cnHh4qgc4HIJBPflL/gsEWLzbh0JA8m2ubkfK4gbDm8epQbXVpuNRsVntEFM+Wujt0LTCzi4lm6XAdTwK4bb9Ka7stso9W2uhuFOXOcGugaRPEAcZcznuu8l9VjgchN529vZOeuVPPQtmcHXIsLJytwaOqe15cQQLC3RsV8r1LNouv66CkqorpcHRn0BLEYoYurjkADz5r6D2ZaTg0bpuK2NlbNUyP7arnAwHyEY4fugcApMXOIwScK1Zp6NsLi8m55yt6DCWUshlc4veeJXzns+0nqKk2z07qm01UUVFXy1E0zoyIwz0sEO5HORjC7VtOt9Xddn17t1BCZqqalIijHN5BBwPHgpHk4xk4HcqLaGkbFG5gO63pMMjpoXwgkh1/eLLjHwarJdqCovdfX2+po4JY44Y+3jLC9zXEnAPHAzzXZ1UkuOSST4qikp4RDGGAqehpG0cAhab279UREUybRERCEREQhEREIRERCEREQhEREIRERCEREQhEREIRERCEREQhEREIRERCEREQhEREIRERCF//Z" alt="BreakHabit" style="width:28px;height:28px;object-fit:contain;">
+    </div>
+    <span class="topbar-user" id="topbarUserName"></span>
+    <button class="hamburger-btn" onclick="openMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</template>
+
+<!-- ==================== LOGIN ==================== -->
+<div class="screen active" id="login">
+  <div class="login-hero">
+    <h1 class="login-title">¡Hola!<br>Bienvenido a</h1>
+    <div class="login-brand"><span class="b1">Break</span><span class="b2">Habit</span></div>
+    <p class="login-subtitle">Por favor, ingresa tus datos para comenzar</p>
+  </div>
+
+  <div class="input-group">
+    <label for="inputNombre">Tu nombre</label>
+    <input class="input-field" type="text" id="inputNombre" placeholder="Nombre">
+  </div>
+  <div class="input-group">
+    <label>Tu edad</label>
+    <div class="age-control">
+      <button class="age-btn" onclick="changeAge(-1)">‹</button>
+      <span class="age-display" id="ageDisplay">18</span>
+      <button class="age-btn" onclick="changeAge(1)">›</button>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <h3>Antes que nada</h3>
+    <p>Esta app es una herramienta de apoyo y reflexión, no de control. No sustituye el apoyo profesional — si lo necesitas, aquí encontrarás contactos reales.</p>
+  </div>
+
+  <button class="btn-primary" onclick="iniciarSesion()">Iniciar →</button>
+  <p class="login-footer">© 2026 BreakHabit para Estudiantes de Animación</p>
+</div>
+
+<!-- ==================== INICIO ==================== -->
+<div class="screen" id="inicio">
+  <div class="inicio-hero">
+    <div class="welcome-tag">🚀 Estudiantes de Animación</div>
+    <h1 class="inicio-title">Tu trayecto en <em>Animación y Arte Digital</em></h1>
+    <p class="inicio-desc">Pasarás muchas horas frente a pantallas. Asegúrate de que la tecnología potencie tu creatividad, no tu agotamiento.</p>
+  </div>
+
+  <div class="stats-section">
+    <h2 class="stats-title">¿Sabías que...?</h2>
+    <div class="stat-card red">
+      <span class="stat-icon">⏱️</span>
+      <p>Más de 8 horas frente al monitor aumenta en un <strong>147%</strong> el riesgo cardiovascular. (Univ. Loughborough)</p>
+    </div>
+    <div class="stat-card orange">
+      <span class="stat-icon">🌙</span>
+      <p>La luz azul nocturna de monitores reduce la melatonina un <strong>22%</strong>, afectando tu sueño. (RPI)</p>
+    </div>
+    <div class="stat-card blue">
+      <span class="stat-icon">👁️</span>
+      <p>El "Síndrome visual informático" afecta al <strong>90%</strong> de quienes pasan más de 3 horas seguidas frente a pantallas. (AOA)</p>
+    </div>
+  </div>
+
+  <div class="nav-cards">
+    <div class="nav-card red" onclick="goTo('riesgos')">
+      <div class="nav-card-header">
+        <span class="nav-card-icon">⚠️</span>
+        <h3 class="nav-card-title">Comprende los riesgos</h3>
+      </div>
+      <p class="nav-card-desc">Conoce las señales de la adicción digital y cómo afecta a estudiantes de animación.</p>
+      <span class="nav-card-link">Explorar riesgos →</span>
+    </div>
+    <div class="nav-card green" onclick="goTo('habitos')">
+      <div class="nav-card-header">
+        <span class="nav-card-icon">💚</span>
+        <h3 class="nav-card-title">Construye hábitos saludables</h3>
+      </div>
+      <p class="nav-card-desc">Estrategias y técnicas para equilibrar la tecnología con tu bienestar.</p>
+      <span class="nav-card-link">Obtener consejos →</span>
+    </div>
+    <div class="nav-card purple" onclick="goTo('recursos')">
+      <div class="nav-card-header">
+        <span class="nav-card-icon">📚</span>
+        <h3 class="nav-card-title">Recursos adicionales</h3>
+      </div>
+      <p class="nav-card-desc">Apps, herramientas y apoyo profesional para cuidar tus hábitos digitales.</p>
+      <span class="nav-card-link">Ver recursos →</span>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h3>¿Cómo estás con la tecnología?</h3>
+    <p>Descubre cómo están tus hábitos digitales y recibe consejos personalizados.</p>
+    <button class="btn-white" onclick="goTo('autoevaluacion')">Hacer autoevaluación →</button>
+  </div>
+
+  <p class="page-footer">© 2026 BreakHabit para Estudiantes de Animación</p>
+</div>
+
+<!-- ==================== RIESGOS ==================== -->
+<div class="screen" id="riesgos">
+  <div class="page-hero">
+    <span class="page-hero-icon">⚠️</span>
+    <h1 class="page-title" style="color:#ef4444;">Comprendiendo los riesgos</h1>
+    <p class="page-desc">Conocer los riesgos es el primer paso para cuidarte. Aquí están los más comunes en estudiantes de animación.</p>
+  </div>
+
+  <div style="padding:0 16px 16px;">
+    <div style="width:100%;height:170px;border-radius:16px;background:linear-gradient(135deg,#fecaca,#fbcfe8);display:flex;align-items:center;justify-content:center;font-size:4rem;">🖥️😩</div>
+  </div>
+
+  <div class="section-intro">
+    <h2>¿Qué es la Adicción a la Tecnología?</h2>
+    <p>Es el uso compulsivo de dispositivos digitales que interfiere con la vida diaria y el bienestar. Para estudiantes de animación, la línea entre uso necesario y problemático puede difuminarse fácilmente.</p>
+  </div>
+
+  <div class="risk-cards">
+    <div class="risk-card">
+      <span class="risk-card-icon">🧠</span>
+      <div>
+        <h3>Sobrecarga cognitiva</h3>
+        <p>Revisar redes mientras trabajas en animación divide tu atención y reduce tu capacidad creativa.</p>
+      </div>
+    </div>
+    <div class="risk-card">
+      <span class="risk-card-icon">👁️</span>
+      <div>
+        <h3>Fatiga visual digital</h3>
+        <p>8–12 horas diarias frente a pantallas aumentan significativamente el riesgo del Síndrome de Visión por Computadora.</p>
+      </div>
+    </div>
+    <div class="risk-card">
+      <span class="risk-card-icon">🌙</span>
+      <div>
+        <h3>Alteración del sueño</h3>
+        <p>Las sesiones nocturnas de renderizado y el estrés por fechas límite crean patrones de sueño poco saludables.</p>
+      </div>
+    </div>
+    <div class="risk-card">
+      <span class="risk-card-icon">👥</span>
+      <div>
+        <h3>Aislamiento social</h3>
+        <p>El trabajo solitario prolongado puede distanciarte de tus compañeros cuando lo digital reemplaza lo presencial.</p>
+      </div>
+    </div>
+    <div class="risk-card">
+      <span class="risk-card-icon">🏃</span>
+      <div>
+        <h3>Disminución de actividad física</h3>
+        <p>Largas horas sentado con mala ergonomía generan dolor de espalda y lesiones por esfuerzo repetitivo.</p>
+      </div>
+    </div>
+    <div class="risk-card">
+      <span class="risk-card-icon">💚</span>
+      <div>
+        <h3>Impacto en la Salud Mental</h3>
+        <p>Compararte en redes sociales bajo la presión de proyectos intensifica el síndrome del impostor y el agotamiento creativo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="risk-footer">
+    <p><strong>Recuerda:</strong> La tecnología es una herramienta para potenciar tu creatividad, no para reemplazar tu bienestar.</p>
+  </div>
+  <p class="page-footer">© 2026 BreakHabit para Estudiantes de Animación</p>
+</div>
+
+<!-- ==================== HÁBITOS ==================== -->
+<div class="screen" id="habitos">
+  <div class="page-hero">
+    <span class="page-hero-icon">💚</span>
+    <h1 class="page-title" style="color:#16a34a;">Hábitos Tecnológicos Saludables</h1>
+    <p class="page-desc">Estrategias prácticas para mantener el equilibrio entre tu vida digital y tu bienestar.</p>
+  </div>
+
+  <div style="padding:0 16px 16px;">
+    <div style="width:100%;height:160px;border-radius:16px;background:linear-gradient(135deg,#bbf7d0,#6ee7b7);display:flex;align-items:center;justify-content:center;font-size:4rem;">🌿🧘</div>
+  </div>
+
+  <div class="section-intro" style="margin-bottom:16px;">
+    <h2>Entonces, lo que puedes hacer es...</h2>
+  </div>
+
+  <div class="habit-cards">
+    <div class="habit-card">
+      <div class="habit-card-header">
+        <span class="habit-card-icon">⏱️</span>
+        <h3>Gestión del Tiempo y Límites</h3>
+      </div>
+      <ul>
+        <li>Técnica Pomodoro: 25 min de trabajo, 5 de descanso</li>
+        <li>Horarios fijos de trabajo, incluso en proyectos personales</li>
+        <li>"Atardecer digital": sin pantallas 1 hora antes de dormir</li>
+      </ul>
+    </div>
+    <div class="habit-card" style="border-left-color:#3b82f6;">
+      <div class="habit-card-header">
+        <span class="habit-card-icon">👁️</span>
+        <h3>Cuidado de los ojos y ergonomía</h3>
+      </div>
+      <ul>
+        <li>Regla 20-20-20: cada 20 min, mira a 6 metros por 20 segundos</li>
+        <li>Monitor al nivel de los ojos, a distancia de un brazo</li>
+        <li>Ajusta el brillo según la iluminación del cuarto</li>
+      </ul>
+    </div>
+    <div class="habit-card" style="border-left-color:#f97316;">
+      <div class="habit-card-header">
+        <span class="habit-card-icon">🏃</span>
+        <h3>Actividad física y postura</h3>
+      </div>
+      <ul>
+        <li>Estírate cada hora y camina 10 min entre sesiones</li>
+        <li>Ejercicios de escritorio: cuello, hombros y muñecas</li>
+        <li>Silla y escritorio ergonómicos</li>
+      </ul>
+    </div>
+    <div class="habit-card" style="border-left-color:#8b5cf6;">
+      <div class="habit-card-header">
+        <span class="habit-card-icon">🌙</span>
+        <h3>Higiene del sueño</h3>
+      </div>
+      <ul>
+        <li>Horario de sueño consistente, incluso los fines de semana</li>
+        <li>Modo nocturno en dispositivos después de las 8 PM</li>
+        <li>Rutina relajante antes de dormir, sin pantallas</li>
+      </ul>
+    </div>
+    <div class="habit-card" style="border-left-color:#2ec4b6;">
+      <div class="habit-card-header">
+        <span class="habit-card-icon">👥</span>
+        <h3>Conexión social</h3>
+      </div>
+      <ul>
+        <li>Sesiones de estudio presenciales con compañeros</li>
+        <li>Comidas sin dispositivos con amigos o familia</li>
+        <li>Colabora en proyectos para reducir el aislamiento</li>
+      </ul>
+    </div>
+    <div class="habit-card" style="border-left-color:#ec4899;">
+      <div class="habit-card-header">
+        <span class="habit-card-icon">🧘</span>
+        <h3>Bienestar mental</h3>
+      </div>
+      <ul>
+        <li>10 minutos de meditación diaria</li>
+        <li>Pasatiempos offline: dibujo, lectura, música</li>
+        <li>Busca consejería si te sientes abrumado</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="habit-footer">
+    <h3>Pequeños cambios, gran impacto</h3>
+    <p>Empieza con uno o dos hábitos. La constancia hace la diferencia.</p>
+  </div>
+  <p class="page-footer" style="border-top-color:#bbf7d0;">Recuerda: La tecnología es una herramienta para potenciar tu creatividad, no para reemplazar tu bienestar.<br><br>© 2026 BreakHabit para Estudiantes de Animación</p>
+</div>
+
+<!-- ==================== RECURSOS ==================== -->
+<div class="screen" id="recursos">
+  <div class="page-hero">
+    <span class="page-hero-icon">📚</span>
+    <h1 class="page-title" style="color:#7c3aed;">Recursos y apoyo</h1>
+    <p class="page-desc">Herramientas, apps y apoyo profesional para ayudarte a conocerte mejor y mantener hábitos tecnológicos saludables.</p>
+  </div>
+
+  <div class="recursos-section">
+    <h2>🏛️ Recursos en UPAEP</h2>
+
+    <a class="resource-card" href="https://upaep.mx/oridep" target="_blank" rel="noopener">
+      <div class="resource-card-header">
+        <div class="resource-card-icon">🧠</div>
+        <div>
+          <h3>Orientación y Desarrollo Psicológico UPAEP</h3>
+          <p>Área de ayuda UPAEP<br>orientacionpsicologica@upaep.mx<br>9 Pte. 2309, Barrio de Santiago<br>C.P. 72410</p>
+        </div>
+      </div>
+      <span class="visit-link">Visitar sitio UPAEP →</span>
+    </a>
+
+    <a class="resource-card" href="https://upaep.mx/images/upaep/doc/pase.pdf" target="_blank" rel="noopener">
+      <div class="resource-card-header">
+        <div class="resource-card-icon">🎓</div>
+        <div>
+          <h3>PASE UPAEP</h3>
+        </div>
+      </div>
+      <p>Departamento que ofrece servicio de acompañamiento a los estudiantes para afrontar retos personales o académicos que se puedan presentar en la vida universitaria.<br>Contacto: Gabriela Guadalupe Renteria Montemayor<br>Mail: gabriela.renteria@upaep.mx<br>Teléfono: 229 94 00 ext. 7778</p>
+      <span class="visit-link">Ver PDF PASE UPAEP →</span>
+    </a>
+  </div>
+
+  <div class="recursos-section">
+    <h2>📱 Apps y herramientas recomendadas</h2>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#d1fae5;">🌲</div>
+        <div>
+          <h3>Forest <span class="app-badge badge-ios">iOS</span><span class="app-badge badge-android">Android</span></h3>
+          <p>Mantén el enfoque y productividad cultivando árboles virtuales. App de productividad.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#fef3c7;">🌅</div>
+        <div>
+          <h3>f.lux <span class="app-badge badge-free">Gratis</span></h3>
+          <p>Ajusta los colores de tu pantalla al periodo del día para reducir el cansancio ocular.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#dbeafe;">⏱️</div>
+        <div>
+          <h3>RescueTime <span class="app-badge badge-web">Web</span></h3>
+          <p>Analiza cómo usas tu tiempo en el computador para identificar y reducir distracciones.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#ede9fe;">🌙</div>
+        <div>
+          <h3>Sleep Cycle <span class="app-badge badge-ios">iOS</span><span class="app-badge badge-android">Android</span></h3>
+          <p>Monitorea y mejora tu calidad de sueño con análisis inteligente.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#d1fae5;">🧘</div>
+        <div>
+          <h3>Calm <span class="app-badge badge-ios">iOS</span><span class="app-badge badge-android">Android</span></h3>
+          <p>Sesiones de meditación guiadas, podcasts de sueño y música relajante.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#fef9c3;">🦃</div>
+        <div>
+          <h3>Cold Turkey <span class="app-badge badge-free">Gratis</span></h3>
+          <p>Bloqueador poderoso para no distraerte en páginas problemáticas durante proyectos.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#fce7f3;">📵</div>
+        <div>
+          <h3>BeeFree <span class="app-badge badge-ios">iOS</span><span class="app-badge badge-android">Android</span></h3>
+          <p>Limita el tiempo en sitios web que hayas identificado como distractores.</p>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="resource-card">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#ede9fe;">📊</div>
+        <div>
+          <h3>Toggl Track <span class="app-badge badge-free">Gratis</span></h3>
+          <p>App de rastreo de tiempo, dedicada a proyectos. iOS, Android, Windows y más.</p>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="recursos-section">
+    <h2>🌐 Recursos en línea</h2>
+
+    <a class="resource-card" href="https://www.humanetech.com/" target="_blank" rel="noopener">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#dbeafe;">💡</div>
+        <div>
+          <h3>Center for Humane Technology</h3>
+          <p>Investigación y recursos sobre el impacto de la tecnología y bienestar digital.</p>
+        </div>
+      </div>
+      <span class="visit-link">Visitar humanetech.com →</span>
+    </a>
+
+    <a class="resource-card" href="https://digitalwellnesslab.org/" target="_blank" rel="noopener">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#d1fae5;">🔬</div>
+        <div>
+          <h3>Digital Wellness Lab</h3>
+          <p>Recursos sobre bienestar digital especialmente para estudiantes de la tecnología.</p>
+        </div>
+      </div>
+      <span class="visit-link">Visitar digitalwellnesslab.org →</span>
+    </a>
+
+    <a class="resource-card" href="https://virtual-addiction.com/" target="_blank" rel="noopener">
+      <div class="resource-card-header">
+        <div class="resource-card-icon" style="background:#fce7f3;">❤️</div>
+        <div>
+          <h3>Test de adicción a internet</h3>
+          <p>Herramienta de evaluación profesional desarrollada por la Dra. Kimberly Young.</p>
+        </div>
+      </div>
+      <span class="visit-link">Visitar virtual-addiction.com →</span>
+    </a>
+  </div>
+
+  <div class="recursos-section">
+    <h2>📖 Lecturas recomendadas</h2>
+    <div class="books-grid">
+      <div class="book-card">
+        <div class="book-cover">📱</div>
+        <h4>Minimalismo Digital</h4>
+        <p>Cal Newport</p>
+      </div>
+      <div class="book-card">
+        <div class="book-cover">🧠</div>
+        <h4>Irresistible</h4>
+        <p>Adam Alter</p>
+      </div>
+      <div class="book-card">
+        <div class="book-cover">🌿</div>
+        <h4>Superficiales</h4>
+        <p>Nicholas Carr</p>
+      </div>
+      <div class="book-card">
+        <div class="book-cover">📵</div>
+        <h4>Cómo cortar con tu móvil</h4>
+        <p>Catherine Price</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin:8px 16px;background:linear-gradient(135deg,#7c3aed,#3b82f6);border-radius:16px;padding:18px;color:white;text-align:center;">
+    <p style="font-family:'Poppins',sans-serif;font-weight:800;font-size:1rem;margin-bottom:6px;">🤝 No estás sol@</p>
+    <p style="font-size:0.83rem;opacity:0.9;line-height:1.5;">Muchos estudiantes luchan con el equilibrio tecnológico. ¡Usa estos recursos y no dudes en buscar apoyo cuando lo necesites!</p>
+  </div>
+
+  <p class="page-footer">© 2026 BreakHabit para Estudiantes de Animación</p>
+</div>
+
+<!-- ==================== AUTOEVALUACIÓN ==================== -->
+<div class="screen" id="autoevaluacion">
+  <div class="eval-hero">
+    <div class="eval-hero-badge">📊 Evaluación personal</div>
+    <h1>Autoevaluación de Hábitos Tecnológicos</h1>
+    <p>Responde con honestidad para obtener información personalizada sobre tu uso de tecnología. Esto es anónimo y tus respuestas no se almacenan.</p>
+  </div>
+
+  <div class="eval-how-to">
+    <h3>Cómo Usar Esta Evaluación</h3>
+    <p style="font-size:0.83rem;color:var(--gray-500);margin-bottom:10px;">Califica cada afirmación según la frecuencia con la que se aplica a ti durante el último mes:</p>
+    <div class="scale-row">
+      <div class="scale-chip s0"><div class="scale-num">0</div><span class="scale-label">Nunca</span></div>
+      <div class="scale-chip s1"><div class="scale-num">1</div><span class="scale-label">Raramente</span></div>
+      <div class="scale-chip s2"><div class="scale-num">2</div><span class="scale-label">A veces</span></div>
+      <div class="scale-chip s3"><div class="scale-num">3</div><span class="scale-label">Frecuente</span></div>
+      <div class="scale-chip s4"><div class="scale-num">4</div><span class="scale-label">Siempre</span></div>
+    </div>
+  </div>
+
+  <div class="eval-progress-bar-wrap">
+    <div class="eval-progress-info">
+      <span id="progressText">0 de 16 preguntas respondidas</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="eval-progress-track">
+      <div class="eval-progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="eval-question-container" id="questionContainer">
+    <!-- Questions injected by JS -->
+  </div>
+
+  <div class="eval-submit-wrap">
+    <button class="btn-eval" id="evalSubmitBtn" disabled onclick="submitEval()">
+      Ver mis resultados →
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="eval-results" id="evalResults">
+    <div class="results-score-card" id="scoreCard">
+      <!-- injected -->
+    </div>
+    <div class="results-advice" id="adviceCard">
+      <!-- injected -->
+    </div>
+    <button class="btn-retake" onclick="retakeEval()">🔄 Volver a hacer la evaluación</button>
+  </div>
+
+  <p class="page-footer">© 2026 BreakHabit para Estudiantes de Animación</p>
+</div>
+
+<script>
+// ===================== STATE =====================
+let userName = '';
+let userAge = 18;
+let currentScreen = 'splash';
+
+const answers = {};
+
+// ===================== NAVIGATION =====================
+function goTo(screenId) {
+  closeMenu();
+  const all = document.querySelectorAll('.screen');
+  all.forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(screenId);
+  target.classList.add('active');
+  currentScreen = screenId;
+
+  // Inject topbar into screens that need it
+  const needsTopbar = ['inicio','riesgos','habitos','recursos','autoevaluacion'];
+  if (needsTopbar.includes(screenId)) {
+    if (!target.querySelector('.topbar')) {
+      const tpl = document.getElementById('topbar-tpl').content.cloneNode(true);
+      target.insertBefore(tpl, target.firstChild);
+    }
+    const nameEl = target.querySelector('#topbarUserName');
+    if (nameEl) nameEl.textContent = userName ? `Hola, ${userName}` : '';
+  }
+
+  target.scrollTop = 0;
+  window.scrollTo(0, 0);
+
+  // Update active link in menu
+  document.querySelectorAll('.dropdown-nav a').forEach(a => {
+    a.classList.toggle('active-link', a.dataset.target === screenId);
+  });
+}
+
+function openMenu() { document.getElementById('dropdownOverlay').classList.add('open'); }
+function closeMenu() { document.getElementById('dropdownOverlay').classList.remove('open'); }
+
+
+
+// ===================== LOGIN =====================
+function changeAge(delta) {
+  userAge = Math.max(14, Math.min(99, userAge + delta));
+  document.getElementById('ageDisplay').textContent = userAge;
+}
+
+function iniciarSesion() {
+  const nameInput = document.getElementById('inputNombre').value.trim();
+  if (!nameInput) {
+    document.getElementById('inputNombre').focus();
+    document.getElementById('inputNombre').style.borderColor = '#ef4444';
+    setTimeout(() => document.getElementById('inputNombre').style.borderColor = '#22c55e', 1500);
+    return;
+  }
+  userName = nameInput;
+  goTo('inicio');
+}
+
+// ===================== QUESTIONS =====================
+const questions = [
+  { id: 1, cat: 'CONDUCTA', text: 'A menudo pierdo la noción del tiempo al usar mis dispositivos' },
+  { id: 2, cat: 'CONDUCTA', text: 'Reviso mi teléfono a primera hora al despertar' },
+  { id: 3, cat: 'CONDUCTA', text: 'Me siento ansioso cuando no puedo acceder a mis dispositivos' },
+  { id: 4, cat: 'CONDUCTA', text: 'Uso tecnología para evitar lidiar con estrés o problemas' },
+  { id: 5, cat: 'FÍSICA', text: 'Experimento dolores de cabeza frecuentes o fatiga ocular' },
+  { id: 6, cat: 'FÍSICA', text: 'Tengo problemas para dormir o mi horario de sueño es irregular' },
+  { id: 7, cat: 'FÍSICA', text: 'A menudo me salto comidas o como frente a mi computadora' },
+  { id: 8, cat: 'FÍSICA', text: 'Experimento dolor de espalda, cuello o muñeca' },
+  { id: 9, cat: 'SOCIAL', text: 'Prefiero la interacción en línea sobre la conversación cara a cara' },
+  { id: 10, cat: 'SOCIAL', text: 'He perdido eventos sociales por tiempo dedicado a dispositivos' },
+  { id: 11, cat: 'SOCIAL', text: 'Amigos o familia han expresado preocupación por mi uso de dispositivos' },
+  { id: 12, cat: 'SOCIAL', text: 'Me siento aislado incluso cuando trabajo con otros cerca' },
+  { id: 13, cat: 'EMOCIONAL', text: 'Comparo mi trabajo con el de otros en redes sociales y me siento inadecuado' },
+  { id: 14, cat: 'EMOCIONAL', text: 'Me siento culpable por el tiempo dedicado a actividades no productivas' },
+  { id: 15, cat: 'EMOCIONAL', text: 'Tengo dificultad para concentrarme en tareas sin revisar mi teléfono' },
+  { id: 16, cat: 'EMOCIONAL', text: 'Me siento abrumado por notificaciones y mensajes constantes' },
+];
+
+function buildQuestions() {
+  const container = document.getElementById('questionContainer');
+  container.innerHTML = '';
+  questions.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'eval-question-card';
+    card.dataset.cat = q.cat;
+    card.innerHTML = `
+      <span class="eval-cat-tag">${q.cat}</span>
+      <p class="eval-question-text">${q.id}. ${q.text}</p>
+      <div class="eval-options">
+        ${[0,1,2,3,4].map(v => `<button class="eval-option" data-val="${v}" onclick="selectOption(${q.id}, ${v}, this)">${v}</button>`).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qId, val, btn) {
+  // Deselect siblings
+  const opts = btn.closest('.eval-options').querySelectorAll('.eval-option');
+  opts.forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[qId] = val;
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = Math.round((answered / questions.length) * 100);
+  document.getElementById('progressText').textContent = `${answered} de ${questions.length} preguntas respondidas`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('evalSubmitBtn').disabled = answered < questions.length;
+}
+
+// ===================== RESULTS =====================
+const adviceData = {
+  low: [
+    { icon: '🌿', text: '<strong>Mantén tus rutinas saludables.</strong> Tu relación con la tecnología parece equilibrada. Sigue aplicando la regla 20-20-20 y el "atardecer digital" para proteger tu bienestar a largo plazo.' },
+    { icon: '📓', text: '<strong>Lleva un diario de gratitud digital.</strong> Anota semanalmente qué beneficios y qué costos te trae la tecnología. La conciencia es la mejor herramienta de prevención.' },
+    { icon: '🏃', text: '<strong>Muévete entre sesiones.</strong> Aunque tus hábitos son buenos, recuerda hacer pausas activas de 5 minutos por cada hora de trabajo creativo.' },
+  ],
+  medium: [
+    { icon: '⏱️', text: '<strong>Adopta la Técnica Pomodoro.</strong> 25 minutos de trabajo enfocado + 5 de descanso. Esto reduce la ansiedad tecnológica y mejora tu creatividad.' },
+    { icon: '🌙', text: '<strong>Implementa un "atardecer digital".</strong> Apaga todas las pantallas 1 hora antes de dormir. Esto mejorará tu calidad de sueño notablemente en 1-2 semanas.' },
+    { icon: '👁️', text: '<strong>Cuida tus ojos con la regla 20-20-20.</strong> Cada 20 minutos, mira algo a 20 pies (6 metros) por 20 segundos. Pon una alarma para que no olvides.' },
+    { icon: '📵', text: '<strong>Usa una app de bloqueo.</strong> Forest o Cold Turkey pueden ayudarte a crear límites claros entre el tiempo de trabajo y el de descanso.' },
+    { icon: '👥', text: '<strong>Planea actividades sin pantallas.</strong> Reserva al menos 2 horas semanales para actividades completamente offline con personas que quieres.' },
+  ],
+  high: [
+    { icon: '🆘', text: '<strong>Considera buscar apoyo profesional.</strong> Habla con el servicio de Orientación Psicológica de UPAEP (ext. 7718). Tu bienestar mental es una prioridad.' },
+    { icon: '🔴', text: '<strong>Establece límites estrictos HOY.</strong> Define horarios fijos sin dispositivos y usa bloqueadores como Cold Turkey. El cambio requiere estructura, no solo voluntad.' },
+    { icon: '🧘', text: '<strong>Practica meditación diaria.</strong> 10 minutos de meditación matutina (Calm o Headspace) reducen significativamente la ansiedad digital.' },
+    { icon: '🌿', text: '<strong>Reconecta con actividades analógicas.</strong> Dibujo a mano, lectura en papel, caminatas al aire libre. Tu cerebro necesita descansos reales de las pantallas.' },
+    { icon: '👥', text: '<strong>Habla con alguien de confianza.</strong> Comparte lo que sientes con un amigo, familiar o consejero. El aislamiento digital empeora con el silencio.' },
+    { icon: '📅', text: '<strong>Crea un plan de reducción gradual.</strong> No intentes cortar todo de golpe. Reduce 30 minutos de uso recreativo por semana durante un mes.' },
+  ]
+};
+
+function submitEval() {
+  const total = Object.values(answers).reduce((a,b) => a+b, 0);
+  const maxScore = questions.length * 4;
+  const pct = Math.round((total / maxScore) * 100);
+
+  // Category scores
+  const cats = { CONDUCTA: 0, 'FÍSICA': 0, SOCIAL: 0, EMOCIONAL: 0 };
+  questions.forEach(q => { cats[q.cat] = (cats[q.cat] || 0) + (answers[q.id] || 0); });
+  const maxCat = 4 * 4;
+
+  // Determine level
+  let level, levelLabel, levelDesc, scoreColor, bgColor;
+  if (pct <= 30) {
+    level = 'low'; levelLabel = '✅ Hábitos saludables'; scoreColor = '#22c55e'; bgColor = '#d1fae5';
+    levelDesc = `Obtuviste ${total} de ${maxScore} puntos (${pct}%). Tu relación con la tecnología es mayormente saludable. ¡Sigue así y mantén las buenas prácticas!`;
+  } else if (pct <= 55) {
+    level = 'medium'; levelLabel = '⚠️ Área de atención'; scoreColor = '#f97316'; bgColor = '#ffedd5';
+    levelDesc = `Obtuviste ${total} de ${maxScore} puntos (${pct}%). Hay áreas donde puedes mejorar tu relación con la tecnología. Los consejos a continuación te ayudarán.`;
+  } else if (pct <= 75) {
+    level = 'high'; levelLabel = '🔶 Riesgo moderado'; scoreColor = '#ef4444'; bgColor = '#fef2f2';
+    levelDesc = `Obtuviste ${total} de ${maxScore} puntos (${pct}%). Tu uso tecnológico está afectando varias áreas de tu vida. Te recomendamos tomar acción pronto.`;
+  } else {
+    level = 'high'; levelLabel = '🔴 Riesgo alto'; scoreColor = '#dc2626'; bgColor = '#fef2f2';
+    levelDesc = `Obtuviste ${total} de ${maxScore} puntos (${pct}%). Tu relación con la tecnología necesita atención urgente. Por favor busca apoyo profesional.`;
+  }
+
+  // Render score card
+  document.getElementById('scoreCard').innerHTML = `
+    <div class="score-circle" style="background:${scoreColor};box-shadow:0 6px 20px ${scoreColor}40;">
+      ${total}
+    </div>
+    <div class="score-label">${levelLabel}</div>
+    <p class="score-desc">${levelDesc}</p>
+    <div class="result-breakdown">
+      <div class="breakdown-item">
+        <div class="bi-label">🧩 Conducta</div>
+        <div class="bi-score" style="color:#6366f1">${cats['CONDUCTA']}/${maxCat}</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="bi-label">💪 Física</div>
+        <div class="bi-score" style="color:#f97316">${cats['FÍSICA']}/${maxCat}</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="bi-label">👥 Social</div>
+        <div class="bi-score" style="color:#0d9488">${cats['SOCIAL']}/${maxCat}</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="bi-label">❤️ Emocional</div>
+        <div class="bi-score" style="color:#ec4899">${cats['EMOCIONAL']}/${maxCat}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('scoreCard').style.background = bgColor;
+
+  // Render advice
+  const advList = adviceData[level];
+  document.getElementById('adviceCard').innerHTML = `
+    <h3>💡 Consejos personalizados para ti</h3>
+    ${advList.map(a => `<div class="advice-item"><span class="ai-icon">${a.icon}</span><p>${a.text}</p></div>`).join('')}
+  `;
+
+  // Show results, hide form
+  document.getElementById('questionContainer').style.display = 'none';
+  document.getElementById('evalSubmitBtn').parentElement.style.display = 'none';
+  document.querySelector('.eval-progress-bar-wrap').style.display = 'none';
+  document.getElementById('evalResults').classList.add('show');
+
+  window.scrollTo(0, 0);
+  const screen = document.getElementById('autoevaluacion');
+  screen.scrollTop = 0;
+}
+
+function retakeEval() {
+  // Reset
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.getElementById('questionContainer').style.display = 'flex';
+  document.getElementById('evalSubmitBtn').parentElement.style.display = 'block';
+  document.querySelector('.eval-progress-bar-wrap').style.display = 'block';
+  document.getElementById('evalResults').classList.remove('show');
+  buildQuestions();
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+// Init questions
+buildQuestions();
+</script>
+</body>
+</html>
